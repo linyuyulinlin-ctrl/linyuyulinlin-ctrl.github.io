@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140a24">
+<title>新春闯关 · SYQ</title>
+<style>
+  :root{
+    --gold:#ffd166;
+    --gold2:#ffb020;
+    --line:rgba(255,209,102,.30);
+    --red:#ff3b52;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ -webkit-text-size-adjust:100%; }
+  html,body{ min-height:100%; }
+  body{
+    margin:0;
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color:#fff;
+    background:
+      radial-gradient(1100px 720px at 50% -12%, #4c1d70 0%, #2a1044 46%, #130823 100%);
+    background-attachment:fixed;
+    touch-action:manipulation;
+    -webkit-user-select:none;
+    user-select:none;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      radial-gradient(2px 2px at 12% 16%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(1.5px 1.5px at 80% 11%, rgba(255,220,160,.85), transparent 60%),
+      radial-gradient(2px 2px at 66% 30%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(1.5px 1.5px at 28% 58%, rgba(255,220,160,.6), transparent 60%),
+      radial-gradient(2px 2px at 90% 66%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(1.5px 1.5px at 7% 82%, rgba(255,220,160,.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 47% 7%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 73% 88%, rgba(255,220,160,.5), transparent 60%);
+    animation: twinkle 4.2s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{ from{ opacity:.4; } to{ opacity:1; } }
+
+  #app{ position:relative; z-index:1; width:100%; max-width:600px; margin:0 auto; padding:16px 16px 36px; }
+
+  /* ---------- HUD ---------- */
+  .hud{ display:none; margin-bottom:16px; }
+  body.show-hud .hud{ display:block; }
+  .hud-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .brand{ font-size:16px; font-weight:800; color:var(--gold); letter-spacing:1px; white-space:nowrap; }
+  .hud-right{ display:flex; align-items:center; gap:7px; }
+  .progress{
+    font-size:12.5px; font-weight:600; color:rgba(255,255,255,.8);
+    background:rgba(255,255,255,.07); border:1px solid var(--line);
+    padding:5px 11px; border-radius:999px; white-space:nowrap;
+  }
+  .hud-btn{
+    width:32px; height:32px; padding:0; flex:none; border-radius:50%;
+    border:1px solid var(--line); background:rgba(255,255,255,.06);
+    color:#ffe9a8; font-size:15px; line-height:1; cursor:pointer; font-family:inherit;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .hud-btn:active{ transform:scale(.9); }
+  .clues{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 6px; scrollbar-width:none; }
+  .clues::-webkit-scrollbar{ display:none; }
+  .clue{
+    flex:none; min-width:40px; height:40px; padding:0 10px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:12px; border:1.5px dashed rgba(255,209,102,.35);
+    color:rgba(255,209,102,.45); font-weight:800; font-size:18px;
+    background:rgba(255,255,255,.03); transition:all .3s;
+  }
+  .clue.got{
+    border-style:solid; border-color:rgba(255,240,200,.9);
+    background:linear-gradient(160deg,#fff3c4 0%,#ffd166 55%,#ffb020 100%);
+    color:#7a1f1f; box-shadow:0 4px 14px rgba(255,180,60,.4);
+    animation:popIn .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  .clue.got.big{ min-width:48px; height:54px; font-size:23px; padding:0 14px; border-radius:14px; }
+
+  /* ---------- 通用 ---------- */
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:screenIn .35s ease both; }
+  @keyframes screenIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  .panel{
+    background:linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
+    border:1px solid var(--line); border-radius:22px; padding:16px;
+    box-shadow:0 14px 40px rgba(0,0,0,.28);
+  }
+  .tip{ font-size:13px; color:rgba(255,255,255,.55); text-align:center; margin:14px 0 0; line-height:1.6; }
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-weight:800;
+    border-radius:999px; transition:transform .12s ease, filter .2s ease, box-shadow .2s ease;
+  }
+  .btn:active{ transform:scale(.95); }
+  .btn.primary{
+    background:linear-gradient(135deg,#ffe9a8 0%,#ffd166 35%,#ffb020 100%);
+    color:#6b1520; padding:14px 30px; font-size:18px;
+    box-shadow:0 8px 24px rgba(255,170,50,.38), inset 0 -3px 0 rgba(160,80,0,.18);
+  }
+  .btn.primary:hover{ filter:brightness(1.06); }
+  .btn.primary.big{ padding:16px 42px; font-size:20px; letter-spacing:2px; animation:pulseGlow 2.2s ease-in-out infinite; }
+  .btn.ghost{
+    background:rgba(255,255,255,.09); color:#ffe9a8; border:1.5px solid rgba(255,209,102,.5);
+    padding:11px 26px; font-size:15px; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .btn.ghost:hover{ background:rgba(255,255,255,.16); }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow:0 8px 24px rgba(255,170,50,.38), inset 0 -3px 0 rgba(160,80,0,.18); }
+    50%{ box-shadow:0 10px 38px rgba(255,170,50,.68), inset 0 -3px 0 rgba(160,80,0,.18); }
+  }
+  .flip:focus-visible, .opt:focus-visible, .hole:focus-visible, .tile:focus-visible, .btn:focus-visible, .hud-btn:focus-visible{
+    outline:2px solid #ffd166; outline-offset:2px;
+  }
+
+  /* ---------- 开始页 ---------- */
+  .start{
+    min-height:calc(100vh - 60px); min-height:calc(100dvh - 60px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:20px 0;
+  }
+  .lantern-row{ display:flex; align-items:center; gap:20px; font-size:clamp(46px, 12vw, 66px); margin-bottom:6px; line-height:1; }
+  .lantern-row .lant{
+    display:inline-block; transform-origin:top center;
+    animation:swing 3.2s ease-in-out infinite alternate;
+    filter:drop-shadow(0 0 18px rgba(255,90,70,.6));
+  }
+  .lantern-row .lant:nth-child(3){ animation-delay:-1.1s; }
+  .lantern-row .mid{ font-size:.52em; animation:twinkle 1.8s ease-in-out infinite alternate; filter:drop-shadow(0 0 12px rgba(255,210,100,.85)); }
+  @keyframes swing{ from{ transform:rotate(-6deg); } to{ transform:rotate(6deg); } }
+  .title{
+    font-size:clamp(46px, 13vw, 78px); font-weight:900; letter-spacing:.08em; line-height:1.15;
+    margin:2px 0 14px; padding-left:.08em;
+    background:linear-gradient(180deg,#fff7dd 0%,#ffd166 38%,#ff9f43 72%,#ff5e6e 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent; -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 6px 22px rgba(255,110,70,.42));
+  }
+  .subtitle{
+    font-size:clamp(15px, 4vw, 18px); line-height:1.9; letter-spacing:.06em;
+    color:rgba(255,246,225,.86); margin:0 0 28px;
+  }
+  .start-levels{ font-size:12.5px; color:rgba(255,255,255,.5); letter-spacing:.04em; line-height:1.9; margin:22px auto 0; max-width:320px; }
+  .start-note{ margin:10px 0 0; font-size:13px; color:rgba(255,209,102,.85); letter-spacing:.05em; }
+
+  /* ---------- 游戏页 ---------- */
+  .level-head{ text-align:center; margin-bottom:14px; }
+  .lv-badge{
+    display:inline-block; font-size:12px; font-weight:700; letter-spacing:2px;
+    color:var(--gold); border:1px solid var(--line); background:rgba(255,209,102,.08);
+    padding:3px 12px; border-radius:999px; margin-bottom:8px;
+  }
+  .level-head h2{
+    margin:0 0 8px; font-size:clamp(24px, 6.5vw, 30px); font-weight:900; letter-spacing:.08em;
+    color:#ffe9a8; text-shadow:0 2px 18px rgba(255,170,60,.35);
+  }
+  .level-head p{ margin:0 auto; max-width:430px; font-size:14.5px; line-height:1.65; color:rgba(255,255,255,.72); }
+
+  /* 翻牌（灯笼 & 记忆） */
+  .grid{ display:grid; gap:12px; justify-content:center; margin:0 auto; }
+  .grid3{ grid-template-columns:repeat(3, minmax(0,1fr)); max-width:350px; }
+  .grid4{ grid-template-columns:repeat(4, minmax(0,1fr)); max-width:420px; gap:10px; }
+  .flip{
+    position:relative; width:100%; aspect-ratio:1 / 1.08; padding:0; border:none; background:none;
+    cursor:pointer; perspective:700px; font-family:inherit;
+  }
+  .flip .inner{
+    position:absolute; inset:0; display:block;
+    transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.2,.7,.3,1.2);
+  }
+  .flip.open .inner{ transform:rotateY(180deg); }
+  .flip .face{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    border-radius:18px; font-size:clamp(26px, 7.5vw, 40px); line-height:1;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    overflow:hidden;
+  }
+  .flip .face.front{
+    background-image:
+      radial-gradient(circle, rgba(255,220,150,.28) 0 1.6px, transparent 2.6px),
+      linear-gradient(160deg, #ff6570 0%, #da2049 55%, #96143c 100%);
+    background-size:18px 18px, auto;
+    border:2px solid rgba(255,209,102,.6);
+    color:#ffe9a8;
+    box-shadow:0 6px 18px rgba(220,40,80,.35), inset 0 0 18px rgba(255,220,120,.18);
+  }
+  .flip .face.front:hover{ filter:brightness(1.08); }
+  .flip .face.back{
+    transform:rotateY(180deg);
+    background:linear-gradient(160deg, #fff6d8 0%, #ffd166 55%, #ffb020 100%);
+    border:2px solid #ffe9a8; color:#7a1f1f;
+    box-shadow:0 6px 20px rgba(255,170,50,.35), inset 0 0 16px rgba(255,255,255,.35);
+  }
+  .lantern .face.front{
+    background:radial-gradient(circle at 50% 42%, rgba(255,130,95,.4), rgba(120,20,50,.28) 72%);
+    border:2px solid rgba(255,209,102,.55); color:#ffe9a8;
+    box-shadow:inset 0 0 26px rgba(255,90,80,.4), 0 6px 20px rgba(255,60,90,.28);
+  }
+  .lantern .face.front:hover{ background:radial-gradient(circle at 50% 42%, rgba(255,150,105,.55), rgba(130,25,55,.35) 72%); filter:none; }
+  .lantern .face.back.lucky{
+    color:#b3123a; font-weight:900; font-size:clamp(34px, 9vw, 48px);
+    text-shadow:0 2px 0 rgba(255,255,255,.55);
+    background:linear-gradient(160deg, #fffbe8 0%, #ffe08a 45%, #ffb84d 100%);
+  }
+  .mem .face.front{ font-size:clamp(22px, 6vw, 30px); text-shadow:0 0 12px rgba(255,209,102,.5); }
+  .mem .face.back{ font-size:clamp(26px, 7.5vw, 40px); }
+  .flip.matched{ cursor:default; }
+  .flip.matched .face.back{
+    box-shadow:0 0 0 3px var(--gold), 0 0 24px rgba(255,209,102,.85);
+    animation:popIn .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  .flip.matched .inner{ transform:rotateY(180deg) scale(.96); }
+
+  /* 灯谜 */
+  .dots{ display:flex; gap:8px; justify-content:center; margin-bottom:12px; }
+  .dots i{ width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.18); transition:all .3s; }
+  .dots i.on{ background:var(--gold); box-shadow:0 0 10px rgba(255,209,102,.7); }
+  .dots i.cur{ background:rgba(255,209,102,.65); transform:scale(1.2); }
+  .riddle-no{ text-align:center; font-size:12.5px; color:rgba(255,209,102,.85); letter-spacing:2px; margin-bottom:12px; }
+  .riddle-text{
+    margin:0; text-align:center; font-size:clamp(18px, 5vw, 21px); line-height:1.85;
+    font-weight:600; color:#fff6e0; min-height:86px;
+    display:flex; align-items:center; justify-content:center; padding:0 4px;
+  }
+  .riddle-text::before{ content:"「"; color:var(--gold); }
+  .riddle-text::after{ content:"」"; color:var(--gold); }
+  .options{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin-top:16px; }
+  .opt{
+    padding:15px 8px; border-radius:16px; border:1.5px solid var(--line);
+    background:rgba(255,255,255,.06); color:#fff; font-size:18px; font-weight:700;
+    font-family:inherit; cursor:pointer; transition:background .15s, border-color .15s, transform .12s;
+  }
+  .opt:hover{ background:rgba(255,209,102,.15); border-color:rgba(255,209,102,.6); }
+  .opt:active{ transform:scale(.96); }
+  .opt.correct{
+    background:linear-gradient(135deg,#ffe9a8,#ffc94d); color:#6b1520;
+    border-color:#fff0c0; box-shadow:0 6px 20px rgba(255,180,60,.45);
+  }
+  .opt.wrong{ opacity:.42; text-decoration:line-through; cursor:default; }
+  .opt.wrong:hover{ background:rgba(255,255,255,.06); border-color:var(--line); }
+
+  /* 打年兽 */
+  .goal{ display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+  .goal-emoji{ font-size:24px; line-height:1; }
+  .bar{ flex:1; height:12px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden; border:1px solid rgba(255,209,102,.25); }
+  .bar i{
+    display:block; height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#ffd166,#ff8a5c,#ff3b5c);
+    box-shadow:0 0 12px rgba(255,150,80,.7); transition:width .2s ease;
+  }
+  #beastCount{ font-size:14px; font-weight:800; color:var(--gold); min-width:52px; text-align:right; font-variant-numeric:tabular-nums; }
+  .holes{ position:relative; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px 14px; max-width:330px; margin:0 auto; }
+  .hole{
+    position:relative; aspect-ratio:1 / 1; border-radius:50%; padding:0; cursor:pointer;
+    border:2px solid rgba(255,209,102,.28);
+    background:radial-gradient(circle at 50% 35%, #2b1547 0%, #140a26 72%);
+    box-shadow:inset 0 8px 18px rgba(0,0,0,.55), 0 2px 0 rgba(255,209,102,.12);
+    overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:inherit;
+  }
+  .hole .beast{
+    display:block; font-size:clamp(34px, 10vw, 46px); line-height:1; pointer-events:none;
+    transform:translateY(120%) scale(.7); opacity:0;
+    transition:transform .16s cubic-bezier(.2,1.25,.4,1), opacity .12s linear;
+  }
+  .hole.show{ border-color:rgba(255,100,100,.8); box-shadow:inset 0 8px 18px rgba(0,0,0,.5), 0 0 22px rgba(255,70,90,.55); }
+  .hole.show .beast{ transform:translateY(0) scale(1); opacity:1; }
+  .plus{
+    position:absolute; z-index:3; pointer-events:none;
+    transform:translate(-50%, -130%);
+    font-weight:900; font-size:20px; color:var(--gold);
+    text-shadow:0 0 12px rgba(255,180,60,.85);
+    animation:floatUp .62s ease-out forwards;
+  }
+  @keyframes floatUp{ from{ opacity:1; margin-top:0; } to{ opacity:0; margin-top:-34px; } }
+
+  /* 拼祝福语 */
+  .word-panel{ max-width:520px; margin:0 auto; padding-top:22px; padding-bottom:20px; }
+  .slots{ display:flex; justify-content:center; gap:12px; margin-bottom:22px; }
+  .slot{
+    width:clamp(46px, 13vw, 64px); aspect-ratio:1 / 1.15; border-radius:14px;
+    border:2px dashed rgba(255,209,102,.5); background:rgba(255,255,255,.03);
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(26px, 7.5vw, 36px); font-weight:900; color:#ffe9a8;
+    transition:border-color .2s, background .2s;
+  }
+  .slot.filled{ border-style:solid; border-color:rgba(255,240,200,.9); background:rgba(255,209,102,.14); animation:popIn .28s cubic-bezier(.2,1.6,.4,1); }
+  .slot.glow{ animation:slotGlow .55s ease both; }
+  @keyframes slotGlow{
+    0%{ transform:scale(1); box-shadow:0 0 0 rgba(255,209,102,0); }
+    50%{ transform:scale(1.14); box-shadow:0 0 28px rgba(255,209,102,.9); background:rgba(255,209,102,.35); }
+    100%{ transform:scale(1); box-shadow:0 0 16px rgba(255,209,102,.5); background:rgba(255,209,102,.2); }
+  }
+  .tiles{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .tile{
+    width:clamp(46px, 12vw, 58px); aspect-ratio:1 / 1; border-radius:16px; padding:0;
+    border:2px solid rgba(255,240,200,.85); cursor:pointer; font-family:inherit;
+    font-size:clamp(24px, 7vw, 32px); font-weight:900; color:#7a1f1f;
+    background:linear-gradient(160deg,#fff3c4 0%,#ffd166 55%,#ffb020 100%);
+    box-shadow:0 6px 16px rgba(255,170,50,.32), inset 0 -3px 0 rgba(160,80,0,.18);
+    transition:transform .12s ease, opacity .2s ease, filter .15s;
+  }
+  .tile:hover{ filter:brightness(1.07); }
+  .tile:active{ transform:scale(.93); }
+  .tile.used{ opacity:.22; transform:scale(.9); pointer-events:none; box-shadow:none; }
+
+  /* 过关弹层 */
+  .overlay{
+    position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:24px;
+    background:rgba(8,4,18,.68); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .done-card{
+    width:min(350px, 100%); text-align:center;
+    background:linear-gradient(180deg, #2c1344, #1b0b2d);
+    border:1.5px solid rgba(255,209,102,.5); border-radius:26px; padding:28px 22px 24px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 44px rgba(255,170,60,.16);
+    transform:translateY(18px) scale(.92);
+    transition:transform .32s cubic-bezier(.2,1.4,.4,1);
+  }
+  .overlay.show .done-card{ transform:none; }
+  .done-emoji{ font-size:46px; line-height:1; animation:bounce 1s ease-in-out infinite alternate; }
+  @keyframes bounce{ from{ transform:translateY(0) rotate(-6deg); } to{ transform:translateY(-8px) rotate(6deg); } }
+  .done-card h3{ margin:10px 0 4px; font-size:24px; font-weight:900; color:#ffe9a8; letter-spacing:.1em; }
+  .done-label{ margin:14px 0 0; font-size:13px; color:rgba(255,255,255,.6); letter-spacing:.15em; }
+  .pieces{ display:flex; justify-content:center; gap:10px; margin:12px 0 24px; min-height:48px; }
+  .piece{
+    min-width:48px; height:48px; padding:0 13px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:14px; font-size:24px; font-weight:900; color:#7a1f1f;
+    background:linear-gradient(160deg,#fff3c4 0%,#ffd166 55%,#ffb020 100%);
+    border:1.5px solid #fff0c0; box-shadow:0 6px 18px rgba(255,180,60,.45);
+    animation:popIn .5s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes popIn{
+    0%{ opacity:0; transform:scale(.4); }
+    65%{ opacity:1; transform:scale(1.12); }
+    100%{ opacity:1; transform:scale(1); }
+  }
+
+  /* 终关 · 密码 */
+  .final-panel{ text-align:center; padding:30px 20px 26px; max-width:440px; margin:5vh auto 0; }
+  .final-lock{ font-size:54px; line-height:1; filter:drop-shadow(0 0 20px rgba(255,170,60,.5)); }
+  .final-panel h2{ margin:12px 0 8px; font-size:clamp(24px, 6.5vw, 30px); font-weight:900; letter-spacing:.08em; color:#ffe9a8; }
+  .final-panel > p{ margin:0 auto; max-width:340px; font-size:14.5px; line-height:1.75; color:rgba(255,255,255,.75); }
+  .final-clues{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:18px 0 20px; }
+  #pwForm{ display:flex; flex-direction:column; gap:14px; }
+  #pwInput{
+    width:100%; padding:16px 14px; border-radius:16px; text-align:center;
+    border:2px solid rgba(255,209,102,.4); background:rgba(8,3,18,.6);
+    color:#ffe9a8; font-size:20px; font-weight:700; letter-spacing:1px; font-family:inherit;
+    outline:none; transition:border-color .2s, box-shadow .2s;
+    -webkit-user-select:text; user-select:text;
+  }
+  #pwInput::placeholder{ color:rgba(255,233,168,.35); font-size:16px; font-weight:500; letter-spacing:0; }
+  #pwInput:focus{ border-color:var(--gold); box-shadow:0 0 0 4px rgba(255,209,102,.18); }
+  .err{ min-height:22px; margin:12px 0 0; font-size:14px; color:#ff8a95; line-height:1.5; }
+  .shake{ animation:shake .42s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-8px); }
+    40%{ transform:translateX(7px); }
+    60%{ transform:translateX(-5px); }
+    80%{ transform:translateX(4px); }
+  }
+
+  /* 通关页：烟花 + 大字 */
+  #screen-win{ display:none; position:fixed; inset:0; z-index:100; background:#0a0518; overflow:hidden; }
+  #screen-win.active{ display:flex; }
+  #fwCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .win-content{
+    position:relative; z-index:2; width:100%; height:100%; padding:28px 16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; pointer-events:none;
+  }
+  .win-content::before{
+    content:""; position:absolute; z-index:-1; left:50%; top:50%;
+    width:min(94vw, 920px); height:62vh; transform:translate(-50%, -52%);
+    background:radial-gradient(closest-side, rgba(10,5,24,.62), rgba(10,5,24,.28) 55%, rgba(10,5,24,0) 100%);
+    pointer-events:none;
+  }
+  .win-top{
+    font-size:clamp(14px, 4vw, 18px); font-weight:800; letter-spacing:.5em; padding-left:.5em;
+    color:var(--gold); margin-bottom:clamp(14px, 3vh, 26px);
+    text-shadow:0 0 18px rgba(255,180,60,.75);
+    animation:winFade .9s .15s both;
+  }
+  .win-title{
+    margin:0; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center;
+    gap:.05em .34em; font-size:clamp(34px, 10.5vw, 92px); font-weight:900; line-height:1.16; letter-spacing:.04em;
+    filter:drop-shadow(0 3px 22px rgba(255,150,80,.55)) drop-shadow(0 0 58px rgba(255,60,90,.4));
+    animation:winPop .95s cubic-bezier(.18,1.35,.4,1) both;
+  }
+  .win-title .syq, .win-title .cn{
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent; -webkit-text-fill-color:transparent;
+    background-size:220% auto;
+    animation:shine 3.2s linear infinite;
+  }
+  .win-title .syq{ background-image:linear-gradient(100deg,#fff7dd 0%,#ffd166 22%,#ffab1f 46%,#ffd166 68%,#fff7dd 100%); }
+  .win-title .cn{ background-image:linear-gradient(100deg,#ffe7db 0%,#ff9a86 22%,#ff3b5c 48%,#ff9a86 70%,#ffe7db 100%); }
+  @keyframes shine{ from{ background-position:0% 50%; } to{ background-position:220% 50%; } }
+  @keyframes winPop{
+    0%{ opacity:0; transform:scale(.55) translateY(18px); }
+    60%{ opacity:1; transform:scale(1.06) translateY(0); }
+    100%{ opacity:1; transform:scale(1); }
+  }
+  @keyframes winFade{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .win-sub{
+    margin:clamp(16px, 3.5vh, 28px) 0 clamp(20px, 4vh, 34px);
+    font-size:clamp(14px, 3.8vw, 17px); line-height:1.8; letter-spacing:.08em;
+    color:rgba(255,246,225,.9); text-shadow:0 2px 14px rgba(0,0,0,.8);
+    animation:winFade .9s .55s both;
+  }
+  .win-content .btn{ pointer-events:auto; animation:winFade .9s .85s both; }
+  .win-hint{
+    position:absolute; left:0; right:0; bottom:22px; text-align:center;
+    font-size:13px; color:rgba(255,255,255,.5); letter-spacing:.08em;
+    animation:winFade 1s 1.25s both;
+  }
+
+  @media (max-width:360px){
+    .brand{ font-size:14.5px; }
+    .progress{ font-size:11.5px; padding:4px 8px; }
+    .hud-btn{ width:29px; height:29px; font-size:13.5px; }
+    .clue{ min-width:36px; height:36px; font-size:16px; }
+    .panel{ padding:13px; }
+    .grid4{ gap:8px; }
+    .grid3{ gap:9px; }
+    .options{ gap:10px; }
+    .opt{ font-size:16px; padding:13px 6px; }
+    .holes{ gap:12px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="hud" id="hud">
+    <div class="hud-bar">
+      <span class="brand">🎋 新春闯关</span>
+      <div class="hud-right">
+        <span class="progress" id="hudProgress">第 1 关 / 共 5 关</span>
+        <button class="hud-btn" id="soundBtn" type="button" title="音效开关" aria-label="音效开关">🔊</button>
+        <button class="hud-btn" id="resetBtn" type="button" title="重新开始" aria-label="重新开始">↻</button>
+      </div>
+    </div>
+    <div class="clues" id="clues" aria-label="已收集的线索"></div>
+  </header>
+
+  <!-- 开始页 -->
+  <section class="screen active" id="screen-start">
+    <div class="start">
+      <div class="lantern-row" aria-hidden="true">
+        <span class="lant">🏮</span><span class="mid">✨</span><span class="lant">🏮</span>
+      </div>
+      <h1 class="title">新春闯关</h1>
+      <p class="subtitle">集齐五枚线索碎片<br>解锁专属的新春祝福</p>
+      <button class="btn primary big" id="startBtn" type="button">开始闯关 🎋</button>
+      <p class="start-levels">灯笼寻福 · 记忆配对 · 猜灯谜 · 赶跑年兽 · 祝福拼拼乐</p>
+      <p class="start-note">🎆 全部通关后，烟花为你绽放</p>
+    </div>
+  </section>
+
+  <!-- 游戏页 -->
+  <section class="screen" id="screen-game">
+    <div class="level-head">
+      <span class="lv-badge" id="lvBadge">第 1 关</span>
+      <h2 id="levelTitle">灯笼寻福</h2>
+      <p id="levelDesc"></p>
+    </div>
+    <div id="levelArea"></div>
+  </section>
+
+  <!-- 终关：密码 -->
+  <section class="screen" id="screen-final">
+    <div class="panel final-panel">
+      <div class="final-lock" aria-hidden="true">🔐</div>
+      <h2>终关 · 通关密码</h2>
+      <p>把一路收集到的线索按顺序连起来，就是通关密码！</p>
+      <div class="final-clues" id="finalClues"></div>
+      <form id="pwForm" autocomplete="off" novalidate>
+        <input id="pwInput" type="text" placeholder="在这里输入通关密码" maxlength="24" enterkeyhint="done" autocapitalize="characters" spellcheck="false">
+        <button class="btn primary" id="pwBtn" type="submit">解锁通关 🎆</button>
+      </form>
+      <p class="err" id="pwErr" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- 通关页 -->
+  <section class="screen" id="screen-win">
+    <canvas id="fwCanvas" aria-hidden="true"></canvas>
+    <div class="win-content">
+      <div class="win-top">🎉 恭喜通关 🎉</div>
+      <h1 class="win-title"><span class="syq">S Y Q</span><span class="cn">新年快乐</span></h1>
+      <p class="win-sub">新的一年，愿你所求皆如愿，所行化坦途</p>
+      <button class="btn ghost" id="replayBtn" type="button">再玩一次</button>
+      <div class="win-hint">点击屏幕任意处，再放一朵烟花 ✨</div>
+    </div>
+  </section>
+</div>
+
+<!-- 过关弹层 -->
+<div class="overlay" id="doneOverlay" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="done-card">
+    <div class="done-emoji" aria-hidden="true">🎉</div>
+    <h3 id="doneTitle">过关啦！</h3>
+    <p class="done-label">获 得 线 索 碎 片</p>
+    <div class="pieces" id="donePieces"></div>
+    <button class="btn primary" id="doneBtn" type="button">下一关 →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============ 基础工具 ============ */
+  var $ = function(sel, el){ return (el || document).querySelector(sel); };
+  var $$ = function(sel, el){ return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
+  var rand = function(a, b){ return a + Math.random() * (b - a); };
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ============ 游戏数据 ============ */
+  var ANSWER = 'SYQ新年快乐';
+  var PRAISES = ['太棒了！', '厉害呀！', '干得漂亮！', '福气满满！', '好眼力！'];
+
+  var LEVELS = [
+    { title:'灯笼寻福', desc:'九个红灯笼里，藏着一个「福」字。点亮灯笼，把福气找出来吧！', piece:'S', render:renderLantern },
+    { title:'记忆配对', desc:'翻开卡片，把相同的图案两两配对。全部配对成功就能过关～', piece:'Y', render:renderMemory },
+    { title:'猜灯谜', desc:'三道灯谜，全部答对才能拿到线索。慢慢想，别着急～', piece:'Q', render:renderRiddle },
+    { title:'赶跑年兽', desc:'年兽偷偷冒头啦！在它缩回去之前点中它，累计 10 次就能把它赶跑！', piece:'新年', render:renderBeast },
+    { title:'祝福拼拼乐', desc:'把打乱的字按顺序点出来，拼成一句四字新春祝福语～', piece:'快乐', render:renderWord }
+  ];
+
+  var state = { level:0, clues:{}, sound:true };
+
+  /* ============ 音效（Web Audio，可静音） ============ */
+  var audioCtx = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      try{
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(AC) audioCtx = new AC();
+      }catch(e){ audioCtx = null; }
+    }
+    if(audioCtx && audioCtx.state === 'suspended'){
+      try{ audioCtx.resume(); }catch(e){}
+    }
+    return audioCtx;
+  }
+  function tone(freq, dur, type, vol, when, slideTo){
+    if(!state.sound) return;
+    var ctx = ensureAudio();
+    if(!ctx) return;
+    try{
+      var t0 = ctx.currentTime + (when || 0);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.04);
+    }catch(e){}
+  }
+  function sfxTap(){ tone(700, 0.05, 'triangle', 0.03); }
+  function sfxFlip(){ tone(520, 0.08, 'sine', 0.045, 0, 760); }
+  function sfxWrong(){ tone(220, 0.16, 'triangle', 0.04, 0, 160); tone(170, 0.2, 'triangle', 0.035, 0.12, 120); }
+  function sfxHit(){ tone(880, 0.09, 'triangle', 0.065, 0, 1350); }
+  function sfxMatch(){ tone(660, 0.1, 'sine', 0.05, 0, 880); tone(880, 0.15, 'sine', 0.05, 0.08, 1120); }
+  function sfxNote(i){ var f = [523.25, 587.33, 659.25, 783.99, 880][i % 5]; tone(f, 0.12, 'triangle', 0.055, 0, f * 1.5); }
+  function sfxClear(){ [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, 0.19, 'triangle', 0.055, i * 0.09); }); }
+  function sfxWin(){ [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f, i){ tone(f, 0.26, 'triangle', 0.06, i * 0.1); }); }
+  function sfxBoom(){ tone(rand(85, 120), 0.35, 'triangle', 0.032, 0, 45); }
+
+  /* ============ 定时器统一管理（切关时清理） ============ */
+  var timers = [];
+  function T(fn, ms){
+    var id = setTimeout(fn, ms);
+    timers.push(id);
+    return id;
+  }
+  function I(fn, ms){
+    var id = setInterval(fn, ms);
+    timers.push(id);
+    return id;
+  }
+  function clearTimers(){
+    timers.forEach(function(id){ clearTimeout(id); clearInterval(id); });
+    timers = [];
+  }
+
+  /* ============ 界面切换 & HUD ============ */
+  function setScreen(id){
+    $$('.screen').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+    var showHud = (id === 'screen-game' || id === 'screen-final');
+    document.body.classList.toggle('show-hud', showHud);
+  }
+
+  function renderClues(){
+    var box = $('#clues');
+    box.innerHTML = '';
+    LEVELS.forEach(function(lv, i){
+      var got = !!state.clues[i];
+      var span = document.createElement('span');
+      span.className = 'clue' + (got ? ' got' : '');
+      span.textContent = got ? state.clues[i] : '?';
+      box.appendChild(span);
+    });
+  }
+
+  function startLevel(index){
+    clearTimers();
+    state.level = index;
+    var lv = LEVELS[index];
+    $('#doneOverlay').classList.remove('show');
+    $('#hudProgress').textContent = '第 ' + (index + 1) + ' 关 / 共 ' + LEVELS.length + ' 关';
+    $('#lvBadge').textContent = '第 ' + (index + 1) + ' 关';
+    $('#levelTitle').textContent = lv.title;
+    $('#levelDesc').textContent = lv.desc;
+    var area = $('#levelArea');
+    area.innerHTML = '';
+    setScreen('screen-game');
+    lv.render(area);
+    window.scrollTo(0, 0);
+  }
+
+  function completeLevel(index){
+    clearTimers();
+    var lv = LEVELS[index];
+    var isLast = index === LEVELS.length - 1;
+    state.clues[index] = lv.piece;
+    renderClues();
+    sfxClear();
+
+    $('#doneTitle').textContent = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    var pieces = $('#donePieces');
+    pieces.innerHTML = '';
+    lv.piece.split('').forEach(function(ch, i){
+      var span = document.createElement('span');
+      span.className = 'piece';
+      span.textContent = ch;
+      span.style.animationDelay = (i * 0.12 + 0.15) + 's';
+      pieces.appendChild(span);
+    });
+    var btn = $('#doneBtn');
+    btn.textContent = isLast ? '去解锁通关密码 →' : '下一关 →';
+    btn.onclick = function(){
+      $('#doneOverlay').classList.remove('show');
+      if(isLast) gotoFinal();
+      else startLevel(index + 1);
+    };
+    $('#doneOverlay').classList.add('show');
+  }
+
+  function gotoFinal(){
+    clearTimers();
+    var box = $('#finalClues');
+    box.innerHTML = '';
+    LEVELS.forEach(function(lv, i){
+      if(!state.clues[i]) return;
+      var span = document.createElement('span');
+      span.className = 'clue got big';
+      span.textContent = state.clues[i];
+      box.appendChild(span);
+    });
+    $('#pwInput').value = '';
+    $('#pwErr').textContent = '';
+    setScreen('screen-final');
+    window.scrollTo(0, 0);
+    T(function(){
+      try{ $('#pwInput').focus(); }catch(e){}
+    }, 380);
+  }
+
+  function normalize(s){
+    try{ s = s.normalize('NFKC'); }catch(e){}
+    return s.replace(/[\s\u3000!！。.，,、~～?？]+/g, '').toUpperCase();
+  }
+
+  function submitPassword(){
+    var input = $('#pwInput');
+    var err = $('#pwErr');
+    var val = normalize(input.value);
+    if(!val){
+      err.textContent = '先输入密码哦～';
+      return;
+    }
+    if(val === ANSWER){
+      err.textContent = '';
+      sfxMatch();
+      enterWin();
+    } else {
+      err.textContent = '密码不对哦，看看上面的线索再试试～';
+      var panel = $('.final-panel');
+      panel.classList.remove('shake');
+      void panel.offsetWidth;
+      panel.classList.add('shake');
+      sfxWrong();
+    }
+  }
+
+  function enterWin(){
+    clearTimers();
+    setScreen('screen-win');
+    window.scrollTo(0, 0);
+    startFireworks();
+  }
+
+  function resetGame(){
+    clearTimers();
+    if(stopFireworks) stopFireworks();
+    state.level = 0;
+    state.clues = {};
+    $('#doneOverlay').classList.remove('show');
+    renderClues();
+    setScreen('screen-start');
+    window.scrollTo(0, 0);
+  }
+
+  /* ============ 第 1 关：灯笼寻福 ============ */
+  function renderLantern(area){
+    var extras = shuffle(['🧧', '🧨', '🥟', '🍊', '🍬', '🐉', '🎋', '🌟']);
+    var lucky = Math.floor(Math.random() * 9);
+    var done = false;
+    var html = '<div class="panel"><div class="grid grid3">';
+    for(var i = 0; i < 9; i++){
+      var isLucky = (i === lucky);
+      var back = isLucky ? '福' : extras.pop();
+      html += '<button class="flip lantern" type="button" data-i="' + i + '" aria-label="灯笼">' +
+                '<span class="inner">' +
+                  '<span class="face front">🏮</span>' +
+                  '<span class="face back' + (isLucky ? ' lucky' : '') + '">' + back + '</span>' +
+                '</span>' +
+              '</button>';
+    }
+    html += '</div><p class="tip">点开灯笼看看里面藏着什么吧～</p></div>';
+    area.innerHTML = html;
+
+    $$('.flip', area).forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(done || btn.classList.contains('open')) return;
+        btn.classList.add('open');
+        sfxFlip();
+        var isLuckyCard = btn.querySelector('.back').classList.contains('lucky');
+        if(isLuckyCard){
+          done = true;
+          sfxMatch();
+          T(function(){ completeLevel(0); }, 780);
+        }
+      });
+    });
+  }
+
+  /* ============ 第 2 关：记忆配对 ============ */
+  function renderMemory(area){
+    var pairs = ['🧧', '🧨', '🏮', '🎆'];
+    var deck = shuffle(pairs.concat(pairs));
+    var first = null, lock = false, matched = 0;
+
+    var html = '<div class="panel"><div class="grid grid4">';
+    deck.forEach(function(emo, i){
+      html += '<button class="flip mem" type="button" data-i="' + i + '" data-emo="' + emo + '" aria-label="卡片">' +
+                '<span class="inner">' +
+                  '<span class="face front mem-back">✦</span>' +
+                  '<span class="face back">' + emo + '</span>' +
+                '</span>' +
+              '</button>';
+    });
+    html += '</div><p class="tip" id="memTip">已配对 0 / 4 对</p></div>';
+    area.innerHTML = html;
+
+    var cards = $$('.flip', area);
+    cards.forEach(function(card){
+      card.addEventListener('click', function(){
+        if(lock || card.classList.contains('open') || card.classList.contains('matched')) return;
+        card.classList.add('open');
+        sfxFlip();
+        if(!first){ first = card; return; }
+
+        var a = first, b = card;
+        first = null;
+        lock = true;
+
+        if(a.dataset.emo === b.dataset.emo){
+          T(function(){
+            a.classList.add('matched');
+            b.classList.add('matched');
+            matched++;
+            lock = false;
+            sfxMatch();
+            var tip = $('#memTip');
+            if(tip) tip.textContent = '已配对 ' + matched + ' / 4 对';
+            if(matched === 4){
+              T(function(){ completeLevel(1); }, 500);
+            }
+          }, 430);
+        } else {
+          T(function(){
+            a.classList.add('shake');
+            b.classList.add('shake');
+            T(function(){
+              a.classList.remove('open', 'shake');
+              b.classList.remove('open', 'shake');
+              lock = false;
+            }, 430);
+          }, 460);
+        }
+      });
+    });
+  }
+
+  /* ============ 第 3 关：猜灯谜 ============ */
+  var RIDDLES = [
+    { q:'红红脸蛋圆又圆，穿金戴银挂门前。一到过年它最亮，照亮全家福气满。', a:'灯笼', opts:['灯笼', '鞭炮', '饺子', '烟花'] },
+    { q:'弯弯像只小金船，白白胖胖肚里甜。除夕夜里家家吃，咬一口呀福满天。', a:'饺子', opts:['汤圆', '饺子', '年糕', '月饼'] },
+    { q:'身穿红衣裳，脾气特别响。过年它一叫，噼里啪啦亮。', a:'鞭炮', opts:['灯笼', '红包', '鞭炮', '春联'] }
+  ];
+
+  function renderRiddle(area){
+    var idx = 0;
+
+    function draw(){
+      var r = RIDDLES[idx];
+      var dots = RIDDLES.map(function(_, i){
+        return '<i class="' + (i < idx ? 'on' : '') + (i === idx ? ' cur' : '') + '"></i>';
+      }).join('');
+      var opts = shuffle(r.opts).map(function(o){
+        return '<button class="opt" type="button" data-o="' + o + '">' + o + '</button>';
+      }).join('');
+      area.innerHTML = '<div class="panel riddle-panel">' +
+        '<div class="dots">' + dots + '</div>' +
+        '<div class="riddle-no">灯 谜 ' + (idx + 1) + ' / ' + RIDDLES.length + '</div>' +
+        '<p class="riddle-text">' + r.q + '</p>' +
+        '<div class="options">' + opts + '</div>' +
+        '<p class="tip" id="riddleTip">答对全部灯谜即可过关</p>' +
+      '</div>';
+
+      var solved = false;
+      $$('.opt', area).forEach(function(btn){
+        btn.addEventListener('click', function(){
+          if(solved || btn.classList.contains('wrong')) return;
+          if(btn.dataset.o === r.a){
+            solved = true;
+            btn.classList.add('correct');
+            sfxMatch();
+            T(function(){
+              idx++;
+              if(idx >= RIDDLES.length) completeLevel(2);
+              else draw();
+            }, 700);
+          } else {
+            btn.classList.add('wrong');
+            btn.classList.remove('shake');
+            void btn.offsetWidth;
+            btn.classList.add('shake');
+            sfxWrong();
+            var tip = $('#riddleTip');
+            if(tip) tip.textContent = '不对哦，再想想～';
+          }
+        });
+      });
+    }
+
+    draw();
+  }
+
+  /* ============ 第 4 关：赶跑年兽 ============ */
+  function renderBeast(area){
+    var TARGET = 10;
+    var hits = 0, active = -1, gen = 0, finished = false;
+
+    var holesHtml = '';
+    for(var i = 0; i < 6; i++){
+      holesHtml += '<button class="hole" type="button" data-i="' + i + '" aria-label="洞">' +
+                    '<span class="beast">👹</span>' +
+                  '</button>';
+    }
+    area.innerHTML = '<div class="panel">' +
+      '<div class="goal">' +
+        '<span class="goal-emoji" aria-hidden="true">👹</span>' +
+        '<div class="bar"><i id="beastBar"></i></div>' +
+        '<span id="beastCount">0 / ' + TARGET + '</span>' +
+      '</div>' +
+      '<div class="holes" id="holes">' + holesHtml + '</div>' +
+      '<p class="tip">年兽冒头时点它一下，点中 ' + TARGET + ' 次就能把它赶跑！</p>' +
+    '</div>';
+
+    var holesWrap = $('#holes', area);
+    var holes = $$('.hole', area);
+
+    function pop(){
+      if(finished) return;
+      if(active >= 0) holes[active].classList.remove('show');
+      var idx = Math.floor(Math.random() * holes.length);
+      var g = ++gen;
+      active = idx;
+      holes[idx].classList.add('show');
+      T(function(){
+        if(g === gen && active === idx){
+          holes[idx].classList.remove('show');
+          active = -1;
+        }
+      }, 780);
+    }
+
+    pop();
+    I(pop, 850);
+
+    holes.forEach(function(hole){
+      hole.addEventListener('click', function(){
+        if(finished) return;
+        var idx = Number(hole.dataset.i);
+        if(active !== idx) return;
+
+        gen++;
+        active = -1;
+        hole.classList.remove('show');
+        hits++;
+        sfxHit();
+
+        var plus = document.createElement('span');
+        plus.className = 'plus';
+        plus.textContent = '+1';
+        plus.style.left = (hole.offsetLeft + hole.offsetWidth / 2) + 'px';
+        plus.style.top = hole.offsetTop + 'px';
+        holesWrap.appendChild(plus);
+        setTimeout(function(){ if(plus.parentNode) plus.parentNode.removeChild(plus); }, 650);
+
+        $('#beastBar').style.width = (hits / TARGET * 100) + '%';
+        $('#beastCount').textContent = hits + ' / ' + TARGET;
+
+        if(hits >= TARGET){
+          finished = true;
+          clearTimers();
+          T(function(){ completeLevel(3); }, 450);
+        }
+      });
+    });
+  }
+
+  /* ============ 第 5 关：祝福拼拼乐 ============ */
+  function renderWord(area){
+    var answer = ['新', '年', '快', '乐'];
+    var decoys = ['福', '春', '喜'];
+    var tiles = shuffle(answer.concat(decoys));
+    var step = 0, locked = false;
+
+    area.innerHTML = '<div class="panel word-panel">' +
+      '<div class="slots" id="slots">' +
+        answer.map(function(){ return '<span class="slot"></span>'; }).join('') +
+      '</div>' +
+      '<div class="tiles" id="tiles">' +
+        tiles.map(function(ch){ return '<button class="tile" type="button" data-ch="' + ch + '">' + ch + '</button>'; }).join('') +
+      '</div>' +
+      '<p class="tip">按顺序点击，拼出四字新春祝福语</p>' +
+    '</div>';
+
+    var slots = $$('.slot', area);
+    $$('.tile', area).forEach(function(tile){
+      tile.addEventListener('click', function(){
+        if(locked || tile.classList.contains('used')) return;
+        var ch = tile.dataset.ch;
+        if(ch === answer[step]){
+          tile.classList.add('used');
+          var s = slots[step];
+          s.textContent = ch;
+          s.classList.add('filled');
+          sfxNote(step);
+          step++;
+          if(step === answer.length){
+            locked = true;
+            sfxClear();
+            slots.forEach(function(el, i){
+              el.style.animationDelay = (i * 0.08) + 's';
+              el.classList.add('glow');
+            });
+            T(function(){ completeLevel(4); }, 950);
+          }
+        } else {
+          tile.classList.remove('shake');
+          void tile.offsetWidth;
+          tile.classList.add('shake');
+          sfxWrong();
+        }
+      });
+    });
+  }
+
+  /* ============ 通关烟花 ============ */
+  var stopFireworks = null;
+
+  function startFireworks(){
+    if(stopFireworks) stopFireworks();
+
+    var screen = $('#screen-win');
+    var canvas = $('#fwCanvas');
+    var ctx = canvas.getContext('2d');
+    var HUES = [0, 8, 20, 36, 46, 52, 300, 325, 195, 270, 130];
+    var w = 0, h = 0, dpr = 1;
+    var rockets = [], parts = [];
+    var running = true, lastT = 0, lastSpawn = 0, raf = 0;
+
+    function resize(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, screen.clientWidth || window.innerWidth);
+      h = Math.max(1, screen.clientHeight || window.innerHeight);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#0a0518';
+      ctx.fillRect(0, 0, w, h);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function explode(x, y, hue){
+      if(parts.length > 2400) return;
+      var k = Math.max(0.65, Math.min(w, h) / 620);
+      var count = Math.round(rand(70, 120) * Math.min(1.25, k + 0.25));
+      var speed = rand(130, 320) * k;
+      var dual = Math.random() < 0.4 ? HUES[Math.floor(Math.random() * HUES.length)] : null;
+      var ring = Math.random() < 0.25;
+      for(var i = 0; i < count; i++){
+        var ang = ring ? (i / count) * Math.PI * 2 : Math.random() * Math.PI * 2;
+        var sp = ring ? speed * 0.85 * rand(0.92, 1.06) : speed * Math.pow(Math.random(), 0.55);
+        parts.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(ang) * sp + rand(-15, 15),
+          vy: Math.sin(ang) * sp + rand(-15, 15),
+          hue: (dual !== null && i % 2 === 0) ? dual : hue,
+          life: rand(0.9, 1.7),
+          age: 0,
+          size: rand(1.2, 2.6),
+          flick: rand(0, 6.28)
+        });
+      }
+      sfxBoom();
+    }
+
+    function launch(tx, ty){
+      var startX = (tx === undefined) ? rand(w * 0.15, w * 0.85) : tx;
+      var targetX = (tx === undefined) ? startX + rand(-w * 0.06, w * 0.06) : tx;
+      var targetY = (ty === undefined) ? rand(h * 0.12, h * 0.42) : ty;
+      targetY = Math.min(Math.max(targetY, h * 0.08), h * 0.62);
+      targetX = Math.min(Math.max(targetX, w * 0.06), w * 0.94);
+      rockets.push({
+        sx: startX, sy: h + 8,
+        tx: targetX, ty: targetY,
+        x: startX, y: h + 8, px: startX, py: h + 8,
+        hue: HUES[Math.floor(Math.random() * HUES.length)],
+        age: 0, dur: rand(0.6, 0.95)
+      });
+    }
+
+    function frame(now){
+      if(!running) return;
+      raf = requestAnimationFrame(frame);
+      var dt = (now - lastT) / 1000;
+      lastT = now;
+      if(dt > 0.05) dt = 0.05;
+      if(dt <= 0) dt = 0.016;
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(10,5,24,0.2)';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+
+      if(now - lastSpawn > rand(360, 720) && rockets.length < 8){
+        lastSpawn = now;
+        launch();
+        if(Math.random() < 0.35) launch();
+      }
+
+      var i, r, p;
+      for(i = rockets.length - 1; i >= 0; i--){
+        r = rockets[i];
+        r.age += dt;
+        var t = Math.min(1, r.age / r.dur);
+        var e = 1 - (1 - t) * (1 - t);
+        r.px = r.x; r.py = r.y;
+        r.x = r.sx + (r.tx - r.sx) * e;
+        r.y = r.sy + (r.ty - r.sy) * e;
+
+        ctx.strokeStyle = 'hsla(' + r.hue + ', 100%, 75%, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(r.px, r.py);
+        ctx.lineTo(r.x, r.y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'hsla(' + r.hue + ', 100%, 86%, 0.95)';
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 1.8, 0, 6.283);
+        ctx.fill();
+
+        if(t >= 1){
+          explode(r.tx, r.ty, r.hue);
+          rockets.splice(i, 1);
+        }
+      }
+
+      var drag = Math.pow(0.985, dt * 60);
+      var grav = 95;
+      for(i = parts.length - 1; i >= 0; i--){
+        p = parts[i];
+        p.px = p.x; p.py = p.y;
+        p.vx *= drag;
+        p.vy = p.vy * drag + grav * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.age += dt;
+        var lr = p.age / p.life;
+        if(lr >= 1 || p.y > h + 40){
+          parts.splice(i, 1);
+          continue;
+        }
+        var fade = Math.pow(1 - lr, 1.35);
+        var tw = 0.72 + 0.28 * Math.sin(p.age * 26 + p.flick);
+        var alpha = Math.min(1, fade * tw);
+        ctx.strokeStyle = 'hsla(' + p.hue + ', 100%, ' + (62 + 24 * (1 - lr)).toFixed(0) + '%, ' + alpha.toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.6, p.size * (1 - lr * 0.55));
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+    }
+
+    function onPointer(e){
+      if(e.target && e.target.closest && e.target.closest('button')) return;
+      var rect = canvas.getBoundingClientRect();
+      launch(e.clientX - rect.left, e.clientY - rect.top);
+    }
+    screen.addEventListener('pointerdown', onPointer);
+
+    stopFireworks = function(){
+      running = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+      screen.removeEventListener('pointerdown', onPointer);
+      stopFireworks = null;
+    };
+
+    sfxWin();
+    launch();
+    launch();
+    launch();
+    raf = requestAnimationFrame(function(t){
+      lastT = t;
+      frame(t);
+    });
+  }
+
+  /* ============ 初始化 ============ */
+  renderClues();
+
+  $('#startBtn').addEventListener('click', function(){
+    ensureAudio();
+    sfxTap();
+    startLevel(0);
+  });
+
+  $('#soundBtn').addEventListener('click', function(){
+    state.sound = !state.sound;
+    this.textContent = state.sound ? '🔊' : '🔇';
+    if(state.sound) sfxTap();
+  });
+
+  $('#resetBtn').addEventListener('click', function(){
+    if(state.level === 0 && !state.clues[0] && !$('#screen-final').classList.contains('active')){
+      resetGame();
+      return;
+    }
+    if(window.confirm('确定要重新开始闯关吗？已收集的线索会清空哦～')){
+      resetGame();
+    }
+  });
+
+  $('#pwForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    submitPassword();
+  });
+
+  $('#pwInput').addEventListener('input', function(){
+    $('#pwErr').textContent = '';
+  });
+
+  $('#replayBtn').addEventListener('click', function(e){
+    e.stopPropagation();
+    resetGame();
+  });
+
+  setScreen('screen-start');
+})();
+</script>
+</body>
+</html>
